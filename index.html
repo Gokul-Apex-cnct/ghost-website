@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GHOST — Download the App</title>
+  <meta name="description" content="GHOST: One Post. One City. One Day. Then Gone Forever. Download the anonymous hyperlocal social app." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── DESIGN TOKENS (matching Apex_CNCT) ─────────────────────────── */
+    :root {
+      --black:   #0c0c0b;
+      --ink:     #141413;
+      --ink-deep:#1a1a18;
+      --white:   #f5f4f0;
+      --grey-400:#9c9890;
+      --grey-600:#5c5a55;
+      --grey-800:#2e2d2a;
+      --accent:  #c8b89a;
+      --gold:    #d4af37;
+      --error:   #e05252;
+
+      --font-heading: 'Playfair Display', Georgia, serif;
+      --font-body:    'Inter', 'Helvetica Neue', sans-serif;
+
+      --ease-expo:  cubic-bezier(0.19, 1, 0.22, 1);
+      --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-inout: cubic-bezier(0.87, 0, 0.13, 1);
+
+      --t-fast: 0.3s var(--ease-out);
+      --t-med:  0.6s var(--ease-out);
+      --t-slow: 1s   var(--ease-expo);
+    }
+
+    /* ── RESET ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-body);
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+      cursor: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NOISE TEXTURE ─────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9000; opacity: 0.5;
+    }
+
+    /* ── CUSTOM CURSOR ─────────────────────────────────────────────── */
+    .cursor { position: fixed; pointer-events: none; z-index: 9999; mix-blend-mode: difference; }
+    .cursor__dot {
+      width: 8px; height: 8px;
+      background: var(--white); border-radius: 50%;
+      transform: translate(-50%,-50%);
+      transition: width 0.2s, height 0.2s;
+    }
+    .cursor__ring {
+      width: 40px; height: 40px;
+      border: 1px solid rgba(245,244,240,0.4); border-radius: 50%;
+      transform: translate(-50%,-50%);
+      transition: width 0.4s var(--ease-out), height 0.4s var(--ease-out), opacity 0.3s;
+    }
+    body:hover .cursor__ring { opacity: 1; }
+    a:hover ~ .cursor .cursor__ring,
+    button:hover ~ .cursor .cursor__ring { width: 60px; height: 60px; }
+
+    /* ── SCROLLBAR ─────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--grey-600); }
+
+    /* ── LAYOUT ────────────────────────────────────────────────────── */
+    .container { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+    @media (max-width: 768px) { .container { padding: 0 20px; } }
+
+    /* ── DIVIDER ───────────────────────────────────────────────────── */
+    .divider { width: 100%; height: 1px; background: rgba(255,255,255,0.08); }
+
+    /* ── NAVBAR ────────────────────────────────────────────────────── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 28px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background var(--t-med), padding var(--t-med);
+    }
+    .navbar.scrolled {
+      background: rgba(12,12,11,0.92); backdrop-filter: blur(20px);
+      padding: 16px 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .navbar__logo {
+      font-family: var(--font-heading);
+      font-size: 1.4rem; font-weight: 300;
+      letter-spacing: -0.02em; color: var(--white); text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .navbar__badge {
+      font-family: var(--font-body);
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--grey-600); border: 1px solid rgba(255,255,255,0.08);
+      padding: 4px 10px;
+    }
+
+    /* ── HERO ──────────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; position: relative; overflow: hidden;
+      padding: 140px 0 80px;
+    }
+    .hero__bg-text {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-heading);
+      font-size: clamp(12rem, 30vw, 28rem);
+      font-weight: 300; color: rgba(255,255,255,0.025);
+      white-space: nowrap; pointer-events: none; user-select: none;
+      letter-spacing: -0.05em; line-height: 1;
+    }
+    .hero__eyebrow {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 48px; opacity: 0;
+      animation: fadeUp 1s var(--ease-expo) 0.2s forwards;
+    }
+    .hero__dot { width: 6px; height: 6px; background: var(--grey-400); border-radius: 50%; }
+    .hero__headline {
+      max-width: 900px;
+      font-family: var(--font-heading);
+      font-size: clamp(3.5rem, 9vw, 10rem);
+      font-weight: 300; line-height: 0.9;
+      letter-spacing: -0.04em;
+    }
+    .hero__headline .word { display: inline-block; overflow: hidden; }
+    .hero__headline .word-inner {
+      display: inline-block;
+      transform: translateY(110%);
+      animation: slideUp 1s var(--ease-expo) forwards;
+    }
+    .hero__headline .word:nth-child(1) .word-inner { animation-delay: 0.3s; }
+    .hero__headline .word:nth-child(2) .word-inner { animation-delay: 0.4s; }
+    .hero__headline .word:nth-child(3) .word-inner { animation-delay: 0.5s; }
+    .hero__sub {
+      max-width: 520px; margin-top: 48px;
+      font-size: 1rem; line-height: 1.7; color: var(--grey-400);
+      opacity: 0; animation: fadeUp 1s var(--ease-expo) 0.8s forwards;
+    }
+    .hero__actions {
+      display: flex; align-items: center; gap: 16px;
+      margin-top: 48px;
+      opacity: 0; animation: fadeUp 1s var(--ease-expo) 1s forwards;
+    }
+    .hero__scroll {
+      position: absolute; bottom: 40px; right: 40px;
+      display: flex; align-items: center; gap: 12px;
+      writing-mode: vertical-rl;
+    }
+    .hero__scroll-label {
+      font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--grey-600);
+    }
+    .hero__scroll-line {
+      width: 1px; height: 60px;
+      background: rgba(255,255,255,0.2);
+      position: relative; overflow: hidden;
+    }
+    .hero__scroll-line::after {
+      content: ''; position: absolute; top: -100%;
+      width: 100%; height: 100%; background: var(--white);
+      animation: scrollLine 2s var(--ease-expo) infinite;
+    }
+    @media (max-width: 768px) {
+      .hero { padding: 120px 0 60px; }
+      .hero__scroll { display: none; }
+      .hero__actions { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── DOWNLOAD BUTTON ───────────────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--white); color: var(--black);
+      font-family: var(--font-body); font-size: 0.75rem;
+      font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+      text-decoration: none; padding: 16px 32px;
+      border: none; cursor: none;
+      transition: background var(--t-fast), transform 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::after {
+      content: ''; position: absolute; inset: 0;
+      background: var(--accent); transform: translateX(-101%);
+      transition: transform var(--t-fast);
+    }
+    .btn-primary:hover { transform: scale(0.99); }
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary svg { position: relative; z-index: 1; }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent; color: var(--white);
+      font-family: var(--font-body); font-size: 0.75rem;
+      font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+      text-decoration: none; padding: 16px 32px; cursor: none;
+      transition: border-color var(--t-fast), background var(--t-fast);
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.04); }
+
+    /* ── FEATURES SECTION ──────────────────────────────────────────── */
+    .features { padding: 120px 0; }
+    .features__header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; margin-bottom: 80px;
+    }
+    .section-label {
+      font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--grey-600);
+    }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    @media (max-width: 900px) { .features-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 600px) { .features-grid { grid-template-columns: 1fr; } }
+
+    .feature-card {
+      padding: 40px 32px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: relative; overflow: hidden; cursor: none;
+      transition: background var(--t-med);
+    }
+    .feature-card:nth-child(3n) { border-right: none; }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,0.015); opacity: 0;
+      transition: opacity var(--t-med);
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card__num {
+      font-size: 0.65rem; letter-spacing: 0.15em;
+      color: var(--grey-600); margin-bottom: 24px;
+    }
+    .feature-card__emoji { font-size: 2rem; margin-bottom: 16px; display: block; }
+    .feature-card__title {
+      font-family: var(--font-heading);
+      font-size: 1.4rem; font-weight: 300;
+      color: var(--white); margin-bottom: 12px;
+      line-height: 1.2; letter-spacing: -0.02em;
+    }
+    .feature-card__desc { font-size: 0.85rem; color: var(--grey-600); line-height: 1.7; }
+
+    /* ── MOCKUP SECTION ────────────────────────────────────────────── */
+    .mockup-section {
+      padding: 80px 0 120px;
+      background: var(--ink);
+    }
+    .mockup-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    @media (max-width: 768px) {
+      .mockup-inner { grid-template-columns: 1fr; gap: 48px; }
+    }
+    .mockup-text h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      font-weight: 300; line-height: 1; letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+    .mockup-text p { font-size: 0.95rem; color: var(--grey-400); line-height: 1.7; margin-bottom: 16px; }
+    .phone-frame {
+      width: 280px; margin: 0 auto;
+      background: var(--ink-deep);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 12px;
+      position: relative;
+    }
+    .phone-notch {
+      width: 80px; height: 6px;
+      background: rgba(255,255,255,0.06);
+      margin: 0 auto 12px; border-radius: 3px;
+    }
+    .phone-screen { aspect-ratio: 9/19.5; background: var(--black); overflow: hidden; }
+    .phone-screen-inner { padding: 20px 16px; }
+    .phone-post {
+      background: var(--ink-deep);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 16px; margin-bottom: 12px;
+    }
+    .phone-post__header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .phone-post__id { font-size: 10px; color: var(--grey-400); font-family: var(--font-body); }
+    .phone-post__loc { font-size: 9px; color: var(--grey-600); }
+    .phone-post__text { font-size: 12px; color: var(--white); line-height: 18px; margin-bottom: 10px; }
+    .phone-post__actions { display: flex; gap: 8px; }
+    .phone-post__btn { font-size: 9px; color: var(--grey-600); border: 1px solid rgba(255,255,255,0.08); padding: 3px 8px; letter-spacing: 0.5px; }
+    .phone-gotd {
+      background: rgba(212,175,55,0.08);
+      border: 1px solid rgba(212,175,55,0.3);
+    }
+    .phone-gotd-badge { font-size: 8px; color: var(--gold); letter-spacing: 1px; margin-bottom: 6px; }
+
+    /* ── STATS ─────────────────────────────────────────────────────── */
+    .stats { padding: 80px 0; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+    .stat-item {
+      padding: 60px 40px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat-item:nth-child(4n) { border-right: none; }
+    .stat-num {
+      font-family: var(--font-heading);
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      font-weight: 200; letter-spacing: -0.04em; line-height: 1;
+      margin-bottom: 12px;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--grey-600); line-height: 1.5; max-width: 140px; }
+
+    /* ── DOWNLOAD SECTION ──────────────────────────────────────────── */
+    .download-section {
+      padding: 120px 0;
+      text-align: center;
+      background: var(--ink-deep);
+      position: relative; overflow: hidden;
+    }
+    .download-section__ghost {
+      font-size: clamp(6rem, 15vw, 14rem);
+      line-height: 1; margin-bottom: 40px;
+      display: block;
+      animation: float 4s ease-in-out infinite;
+    }
+    .download-section h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.5rem, 6vw, 7rem);
+      font-weight: 300; letter-spacing: -0.03em;
+      line-height: 0.95; margin-bottom: 24px;
+    }
+    .download-section p { color: var(--grey-400); font-size: 1rem; margin-bottom: 48px; }
+    .download-cta-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .download-note {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--grey-600); margin-top: 16px;
+    }
+
+    /* ── DOWNLOAD BUTTON MAIN ──────────────────────────────────────── */
+    .dl-button {
+      display: inline-flex; align-items: center; gap: 14px;
+      background: var(--white); color: var(--black);
+      font-family: var(--font-body); font-size: 0.85rem;
+      font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+      text-decoration: none; padding: 20px 48px;
+      border: none; cursor: none;
+      position: relative; overflow: hidden;
+      transition: transform 0.2s var(--ease-out);
+    }
+    .dl-button::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--accent); transform: translateX(-101%);
+      transition: transform 0.5s var(--ease-expo);
+    }
+    .dl-button:hover::before { transform: translateX(0); }
+    .dl-button:hover { transform: scale(0.98); }
+    .dl-button span, .dl-button svg { position: relative; z-index: 1; }
+    .dl-button__icon { width: 20px; height: 20px; }
+
+    /* ── FOOTER ────────────────────────────────────────────────────── */
+    .footer { padding: 60px 0 40px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .footer__inner {
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 24px;
+    }
+    .footer__logo { font-family: var(--font-heading); font-size: 1.2rem; color: var(--white); }
+    .footer__text { font-size: 0.75rem; color: var(--grey-600); }
+    .footer__links { display: flex; gap: 32px; }
+    .footer__links a { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey-600); text-decoration: none; transition: color var(--t-fast); }
+    .footer__links a:hover { color: var(--white); }
+
+    /* ── ANIMATIONS ────────────────────────────────────────────────── */
+    @keyframes slideUp {
+      from { transform: translateY(110%); }
+      to   { transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollLine {
+      0%   { top: -100%; }
+      100% { top: 100%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-16px); }
+    }
+
+    /* ── REVEAL ON SCROLL ──────────────────────────────────────────── */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 1s var(--ease-expo), transform 1s var(--ease-expo);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+
+    /* ── QR PLACEHOLDER ────────────────────────────────────────────── */
+    .qr-box {
+      width: 120px; height: 120px;
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── CURSOR ─────────────────────────────────────────────────────────── -->
+<div class="cursor">
+  <div class="cursor__dot" id="dot"></div>
+</div>
+<div class="cursor">
+  <div class="cursor__ring" id="ring"></div>
+</div>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+  <a href="#" class="navbar__logo">👻 GHOST</a>
+  <div class="navbar__badge">Android App</div>
+</nav>
+
+<!-- ── HERO ───────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero__bg-text">GHOST</div>
+  <div class="container">
+    <div class="hero__eyebrow">
+      <div class="hero__dot"></div>
+      <span style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--grey-600)">Hyperlocal · Anonymous · 24 Hours</span>
+    </div>
+    <h1 class="hero__headline">
+      <span class="word"><span class="word-inner">One</span></span>
+      <span class="word"><span class="word-inner" style="animation-delay:0.1s"> Post.</span></span>
+      <br/>
+      <span class="word"><span class="word-inner" style="animation-delay:0.2s">Your</span></span>
+      <span class="word"><span class="word-inner" style="animation-delay:0.3s"> City.</span></span>
+      <br/>
+      <span class="word"><span class="word-inner" style="animation-delay:0.4s">One</span></span>
+      <span class="word"><span class="word-inner" style="animation-delay:0.5s"> Day.</span></span>
+    </h1>
+    <p class="hero__sub">
+      A hyperlocal anonymous social app where every user gets exactly one post per day — no name, no profile picture, no followers — just your raw truth sent to your entire city, disappearing in 24 hours forever.
+    </p>
+    <div class="hero__actions">
+      <a href="ghost.apk" download="ghost.apk" class="dl-button" id="mainDlBtn">
+        <svg class="dl-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Download APK — Android</span>
+      </a>
+      <a href="#features" class="btn-outline">Explore Features</a>
+    </div>
+  </div>
+  <div class="hero__scroll">
+    <span class="hero__scroll-label">Scroll</span>
+    <div class="hero__scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── FEATURES ───────────────────────────────────────────────────────── -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="features__header reveal">
+      <h2 style="font-family:var(--font-heading);font-size:clamp(2rem,5vw,5rem);font-weight:300;letter-spacing:-0.03em;line-height:1">
+        What makes<br/>GHOST different.
+      </h2>
+      <p class="section-label" style="padding-top:8px;max-width:240px;line-height:1.6;color:var(--grey-400)">
+        Radical anonymity meets hyperlocal truth.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-card__num">01</div>
+        <span class="feature-card__emoji">👻</span>
+        <h3 class="feature-card__title">One Post Per Day</h3>
+        <p class="feature-card__desc">Exactly one post. No edits. No deletions. Your raw truth released to your city, gone in 24 hours forever. Every post feels like an event.</p>
+      </div>
+      <div class="feature-card reveal reveal-d1">
+        <div class="feature-card__num">02</div>
+        <span class="feature-card__emoji">📍</span>
+        <h3 class="feature-card__title">Hyperlocal Feed</h3>
+        <p class="feature-card__desc">The algorithm pushes posts to everyone nearby. Posts from people living the same streets, the same moment — your city, unfiltered.</p>
+      </div>
+      <div class="feature-card reveal reveal-d2">
+        <div class="feature-card__num">03</div>
+        <span class="feature-card__emoji">🔁</span>
+        <h3 class="feature-card__title">Echoes Not Likes</h3>
+        <p class="feature-card__desc">No likes. Only Echoes (reposts) and raw emoji reactions. Keeping it pure, pressure-free, and addictive. The most Echoed post wins.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-card__num">04</div>
+        <span class="feature-card__emoji">✨</span>
+        <h3 class="feature-card__title">Ghost of the Day</h3>
+        <p class="feature-card__desc">The most echoed post wins the Golden Ghost badge. Nobody knows who won — but the winner knows — and that secret pride is intoxicating.</p>
+      </div>
+      <div class="feature-card reveal reveal-d1">
+        <div class="feature-card__num">05</div>
+        <span class="feature-card__emoji">💬</span>
+        <h3 class="feature-card__title">Shadow Messages</h3>
+        <p class="feature-card__desc">Anonymous private chats initiated from any post. Two strangers talk with zero identity revealed, auto-deleted in 24 hours.</p>
+      </div>
+      <div class="feature-card reveal reveal-d2">
+        <div class="feature-card__num">06</div>
+        <span class="feature-card__emoji">🔥</span>
+        <h3 class="feature-card__title">Ghost Streaks</h3>
+        <p class="feature-card__desc">Post every day without breaking the chain. Unlock exclusive ghost avatars and city fame as your streak grows. Don't break it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MOCKUP ──────────────────────────────────────────────────────────── -->
+<section class="mockup-section">
+  <div class="container">
+    <div class="mockup-inner">
+      <div class="mockup-text reveal">
+        <p class="section-label" style="margin-bottom:24px">The Feed Experience</p>
+        <h2>Your city,<br/>raw and real.</h2>
+        <p>Open your phone every morning and see what your city is genuinely feeling. Not curated Instagram highlights. Not Twitter arguments. Just real, unfiltered human moments from people within kilometers of you.</p>
+        <p style="margin-top:0">Each post shows the anonymous Ghost ID, exact area, and time remaining before it vanishes forever.</p>
+        <a href="ghost.apk" download="ghost.apk" class="btn-primary" style="margin-top:32px;display:inline-flex">
+          <span>Download Now</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Phone mockup -->
+      <div class="reveal reveal-d2">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-screen-inner">
+              <!-- Ghost of Day post -->
+              <div class="phone-post phone-gotd">
+                <div class="phone-gotd-badge">✨ GHOST OF THE DAY</div>
+                <div class="phone-post__header">
+                  <span class="phone-post__id">PHANTOM_7734</span>
+                  <span class="phone-post__loc">📍 MG Road · 2h</span>
+                </div>
+                <div class="phone-post__text">The coffee shop on MG Road plays jazz that makes you feel like your heartbreak was beautiful.</div>
+                <div class="phone-post__actions">
+                  <span class="phone-post__btn">🔁 Echo 34</span>
+                  <span class="phone-post__btn">❤️ 24</span>
+                  <span class="phone-post__btn">💬</span>
+                </div>
+              </div>
+              <!-- Regular post -->
+              <div class="phone-post">
+                <div class="phone-post__header">
+                  <span class="phone-post__id">SHADOW_2291</span>
+                  <span class="phone-post__loc">📍 Indiranagar · 1h</span>
+                </div>
+                <div class="phone-post__text">Saw someone crying in their car. Left a sticky note. Hope they found it.</div>
+                <div class="phone-post__actions">
+                  <span class="phone-post__btn">🔁 Echo 112</span>
+                  <span class="phone-post__btn">😭 41</span>
+                  <span class="phone-post__btn">💬</span>
+                </div>
+              </div>
+              <!-- Another post -->
+              <div class="phone-post">
+                <div class="phone-post__header">
+                  <span class="phone-post__id">SILENT_5518</span>
+                  <span class="phone-post__loc">📍 Koramangala · 30m</span>
+                </div>
+                <div class="phone-post__text">3 AM and the city feels like mine. I walk differently at night.</div>
+                <div class="phone-post__actions">
+                  <span class="phone-post__btn">🔁 Echo 28</span>
+                  <span class="phone-post__btn">👻 33</span>
+                  <span class="phone-post__btn">💬</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ───────────────────────────────────────────────────────────── -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <div class="stat-num">1</div>
+        <div class="stat-label">post per day — no exceptions, no edits</div>
+      </div>
+      <div class="stat-item reveal reveal-d1">
+        <div class="stat-num">24h</div>
+        <div class="stat-label">until every post disappears forever</div>
+      </div>
+      <div class="stat-item reveal reveal-d2">
+        <div class="stat-num">5km</div>
+        <div class="stat-label">radius — your city, your feed</div>
+      </div>
+      <div class="stat-item reveal reveal-d3">
+        <div class="stat-num">0</div>
+        <div class="stat-label">identity revealed — ever, to anyone</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── DOWNLOAD CTA ────────────────────────────────────────────────────── -->
+<section class="download-section" id="download">
+  <div class="container">
+    <span class="download-section__ghost reveal">👻</span>
+    <div class="reveal reveal-d1">
+      <p class="section-label" style="margin-bottom:20px">Available Now for Android</p>
+      <h2>Your city is waiting.<br/>Be a ghost.</h2>
+      <p>Anonymous. Hyperlocal. 24 hours. Then gone forever.</p>
+    </div>
+    <div class="download-cta-wrap reveal reveal-d2">
+      <a href="ghost.apk" download="ghost.apk" class="dl-button" id="heroDlBtn">
+        <svg class="dl-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Download GHOST.apk for Android</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:24px;margin-top:16px">
+        <div class="qr-box">📱</div>
+        <div style="text-align:left">
+          <p style="font-size:0.75rem;color:var(--grey-400);margin-bottom:4px">Install Instructions:</p>
+          <p style="font-size:0.7rem;color:var(--grey-600);line-height:1.6">1. Download the APK file<br/>2. Allow installs from unknown sources<br/>3. Open the downloaded file to install<br/>4. Age verification — must be 18+</p>
+        </div>
+      </div>
+      <p class="download-note">Requires Android 8.0+ · 18+ only · Location required</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__logo">👻 GHOST</div>
+      <p class="footer__text">One Post. One City. One Day. Then Gone Forever.</p>
+      <nav class="footer__links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#">Privacy</a>
+      </nav>
+    </div>
+    <div class="divider" style="margin-top:40px"></div>
+    <p style="font-size:0.65rem;color:var(--grey-800);letter-spacing:0.1em;text-transform:uppercase;margin-top:24px;text-align:center">
+      © 2025 GHOST · Built by Apex_CNCT · All identities remain hidden
+    </p>
+  </div>
+</footer>
+
+<!-- ── SCRIPTS ─────────────────────────────────────────────────────────── -->
+<script>
+  // Custom cursor
+  const dot  = document.getElementById('dot');
+  const ring = document.getElementById('ring');
+  let dotX = 0, dotY = 0, ringX = 0, ringY = 0;
+  let mx = 0, my = 0;
+
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  function animCursor() {
+    dotX  += (mx - dotX)  * 0.85;
+    dotY  += (my - dotY)  * 0.85;
+    ringX += (mx - ringX) * 0.12;
+    ringY += (my - ringY) * 0.12;
+    dot.style.left  = dotX  + 'px';
+    dot.style.top   = dotY  + 'px';
+    ring.style.left = ringX + 'px';
+    ring.style.top  = ringY + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Cursor scale on hover
+  document.querySelectorAll('a, button, .feature-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '56px'; ring.style.height = '56px';
+      dot.style.width  = '4px';  dot.style.height  = '4px';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '40px'; ring.style.height = '40px';
+      dot.style.width  = '8px';  dot.style.height  = '8px';
+    });
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // Download button click animation
+  document.querySelectorAll('.dl-button').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const span = this.querySelector('span');
+      const original = span.textContent;
+      span.textContent = 'Downloading...';
+      setTimeout(() => {
+        span.textContent = '✓ Ghost Downloaded!';
+        setTimeout(() => { span.textContent = original; }, 2500);
+      }, 800);
+    });
+  });
+</script>
+</body>
+</html>
